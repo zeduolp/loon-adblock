@@ -35,7 +35,9 @@
 # 实测返回明文JSON：data[].picFileId 即开屏图片ID（如"总机服务启动首页"）。
 # 该接口只负责开屏广告，拒绝后不影响登录、话务等其它 /mobile-service/* 业务接口。
 # 正则中 (:\d+)? 用于兼容该服务带端口的地址（实测为 :10443），有无端口都能匹配。
-^https?:\/\/zjfw\.118114\.cq\.cn(:\d+)?\/mobile-service\/start\/ad\/getPublishStartAd reject
+# 2026-12-27 二次修正：reject 让请求失败后，App 会改播"内置默认开屏"，开屏依旧在；
+# 改用 reject-200 返回 HTTP 200 空响应，让 App 认为"请求成功但没有广告可播"。
+^https?:\/\/zjfw\.118114\.cq\.cn(:\d+)?\/mobile-service\/start\/ad\/getPublishStartAd reject-200
 
 # ========== 下一个 App 从这里开始追加（复制上面三行的格式即可）==========
 
