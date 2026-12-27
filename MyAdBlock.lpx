@@ -34,7 +34,8 @@
 
 
 [MITM]
-# hostname = %APPEND% ... 表示"追加"到现有解密列表，不覆盖全局设置和其它插件的域名。
+# 插件的 hostname 直接写域名即可，Loon 会自动与全局及其它插件的列表合并。
+# 注意：不要写 Surge 风格的 %APPEND% 前缀——Loon 会把它当成主机名的一部分，导致解密失效（2026-12-27 踩过的坑）。
 # 多个域名用英文逗号分隔；新增 App 时把它的接口域名追加到行尾即可。
-# 例：hostname = %APPEND% app-api.deepal.com.cn, api.example.com
-hostname = %APPEND% app-api.deepal.com.cn
+# 例：hostname = app-api.deepal.com.cn, api.example.com
+hostname = app-api.deepal.com.cn
