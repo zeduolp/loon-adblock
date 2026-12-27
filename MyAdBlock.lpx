@@ -1,7 +1,7 @@
 #!name=广告必须死
-#!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏广告、首页悬浮广告、新版广告接口）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
+#!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏/悬浮/新版广告）、总机服务（开屏广告）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
 #!author=zeduo
-#!version=1.0.0
+#!version=1.1.0
 #!date=2026-12-27
 
 # ============================================================
@@ -30,6 +30,13 @@
 # 路径末尾只写到 adnew\/ 不加 $，表示该前缀下的所有子路径全部拒绝。
 ^https?:\/\/app-api\.deepal\.com\.cn\/appapi\/v1\/m_app\/adnew\/ reject
 
+# ========== 总机服务（中国电信，zjfw.118114.cq.cn）==========
+# 【开屏广告】启动时请求 /mobile-service/start/ad/getPublishStartAd 下发开屏配置，
+# 实测返回明文JSON：data[].picFileId 即开屏图片ID（如"总机服务启动首页"）。
+# 该接口只负责开屏广告，拒绝后不影响登录、话务等其它 /mobile-service/* 业务接口。
+# 正则中 (:\d+)? 用于兼容该服务带端口的地址（实测为 :10443），有无端口都能匹配。
+^https?:\/\/zjfw\.118114\.cq\.cn(:\d+)?\/mobile-service\/start\/ad\/getPublishStartAd reject
+
 # ========== 下一个 App 从这里开始追加（复制上面三行的格式即可）==========
 
 
@@ -38,4 +45,4 @@
 # 注意：不要写 Surge 风格的 %APPEND% 前缀——Loon 会把它当成主机名的一部分，导致解密失效（2026-12-27 踩过的坑）。
 # 多个域名用英文逗号分隔；新增 App 时把它的接口域名追加到行尾即可。
 # 例：hostname = app-api.deepal.com.cn, api.example.com
-hostname = app-api.deepal.com.cn
+hostname = app-api.deepal.com.cn, zjfw.118114.cq.cn
