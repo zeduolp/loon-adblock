@@ -1,7 +1,7 @@
 #!name=广告必须死
 #!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏/悬浮/新版广告）、总机服务（开屏广告）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
 #!author=zeduo
-#!version=1.1.0
+#!version=1.2.0
 #!date=2026-12-27
 
 # ============================================================
@@ -31,14 +31,12 @@
 ^https?:\/\/app-api\.deepal\.com\.cn\/appapi\/v1\/m_app\/adnew\/ reject
 
 # ========== 总机服务（中国电信，zjfw.118114.cq.cn）==========
-# 【开屏广告】启动时请求 /mobile-service/start/ad/getPublishStartAd 下发开屏配置，
-# 实测返回明文JSON：data[].picFileId 即开屏图片ID（如"总机服务启动首页"）。
-# 该接口只负责开屏广告，拒绝后不影响登录、话务等其它 /mobile-service/* 业务接口。
-# 正则中 (:\d+)? 用于兼容该服务带端口的地址（实测为 :10443），有无端口都能匹配。
-# 2026-12-27 二次修正：reject 让请求失败后，App 会改播"内置默认开屏"，开屏依旧在；
-# 改用 reject-200 返回 HTTP 200 空响应，让 App 认为"请求成功但没有广告可播"。
-^https?:\/\/zjfw\.118114\.cq\.cn(:\d+)?\/mobile-service\/start\/ad\/getPublishStartAd reject-200
-
+# 【开屏广告】由脚本 zjfw_splash.js 处理（已装入 Loon 的 [Script]，http-response 类型）。
+# 不再使用复写的原因（2026-12-27 实测）：
+#   ① reject 让请求失败 → App 回退到内置默认开屏，广告依旧在；
+#   ② reject-200 未命中（Loon 未按预期拦截该请求）；
+#   ③ 最终方案：http-response 脚本把响应改写为 {"success":true,"data":[],...} 合法空广告列表。
+# 本插件仅保留它的 MITM 域名，切勿在此重复添加同 URL 的复写，否则脚本会被复写抢先生效。
 # ========== 下一个 App 从这里开始追加（复制上面三行的格式即可）==========
 
 
