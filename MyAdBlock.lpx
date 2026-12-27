@@ -1,0 +1,40 @@
+#!name=广告必须死
+#!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏广告、首页悬浮广告、新版广告接口）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
+#!author=zeduo
+#!version=1.0.0
+#!date=2026-12-27
+
+# ============================================================
+# 维护说明（给未来的自己）
+# 1. 本插件只放「按URL路径拦截」的复写；域名级广告拦截请用规则订阅，不要写在这里。
+# 2. 复写只对被MITM解密的请求生效，所以每个App的接口域名必须同步加进下方[MITM]段。
+# 3. reject = 直接拒绝请求，App按"无广告"处理；若某App出现开屏白屏停留，把该条改为 reject-200 再试。
+# 4. 修改流程：先临时加载验证（不影响原配置）→ 确认无广告且功能正常 → 再更新本文件。
+# ============================================================
+
+[Rewrite]
+# ========== 深蓝汽车（Deepal / 长安）==========
+# 接口特征：以下三个广告接口的响应均为 encStr 加密体，无法伪造"空广告"数据，
+# 因此统一采用 reject 让请求失败，由 App 自身走无广告逻辑（已于 2026-12-27 实测有效）。
+
+# 【开屏广告】App 启动时请求 /appapi/v1/m_app/ad/startPage 获取开屏配置。
+# 正则含义：^https?:\/\/ 匹配 http/https 开头 → app-api\.deepal\.com\.cn 精确匹配接口域名
+# → \/appapi\/v1\/m_app\/ad\/startPage 精确匹配开屏接口路径；行尾 reject 表示拒绝该请求。
+^https?:\/\/app-api\.deepal\.com\.cn\/appapi\/v1\/m_app\/ad\/startPage reject
+
+# 【首页悬浮广告】/m_app/appapi/v1/ad/FloatingAd 返回首页悬浮窗配置，与开屏一并拦截。
+# 注意此接口路径是 m_app 在前、appapi 在后，与开屏接口相反，不要复制错。
+^https?:\/\/app-api\.deepal\.com\.cn\/m_app\/appapi\/v1\/ad\/FloatingAd reject
+
+# 【新版广告下发】/appapi/v1/m_app/adnew/ 是新版广告接口的路径前缀（实测命中 /adnew/Deepal）。
+# 路径末尾只写到 adnew\/ 不加 $，表示该前缀下的所有子路径全部拒绝。
+^https?:\/\/app-api\.deepal\.com\.cn\/appapi\/v1\/m_app\/adnew\/ reject
+
+# ========== 下一个 App 从这里开始追加（复制上面三行的格式即可）==========
+
+
+[MITM]
+# hostname = %APPEND% ... 表示"追加"到现有解密列表，不覆盖全局设置和其它插件的域名。
+# 多个域名用英文逗号分隔；新增 App 时把它的接口域名追加到行尾即可。
+# 例：hostname = %APPEND% app-api.deepal.com.cn, api.example.com
+hostname = %APPEND% app-api.deepal.com.cn
