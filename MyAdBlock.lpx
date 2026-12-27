@@ -1,7 +1,7 @@
 #!name=广告必须死
-#!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏/悬浮/新版广告）、总机服务（开屏广告）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
+#!desc=自维护去广告合集。当前覆盖：深蓝汽车（开屏/悬浮/新版广告）。新增App时：①在[Rewrite]段按App分节追加URL拦截规则 ②在[MITM]段的hostname后追加该App的接口域名 ③两条段都要改，缺一不可。
 #!author=zeduo
-#!version=1.2.0
+#!version=1.2.1
 #!date=2026-12-27
 
 # ============================================================
@@ -30,14 +30,10 @@
 # 路径末尾只写到 adnew\/ 不加 $，表示该前缀下的所有子路径全部拒绝。
 ^https?:\/\/app-api\.deepal\.com\.cn\/appapi\/v1\/m_app\/adnew\/ reject
 
-# ========== 总机服务（中国电信，zjfw.118114.cq.cn）==========
-# 【开屏广告】由脚本 zjfw_splash.js 处理（已装入 Loon 的 [Script]，http-response 类型）。
-# 不再使用复写的原因（2026-12-27 实测）：
-#   ① reject 让请求失败 → App 回退到内置默认开屏，广告依旧在；
-#   ② reject-200 未命中（Loon 未按预期拦截该请求）；
-#   ③ 最终方案：http-response 脚本把响应改写为 {"success":true,"data":[],...} 合法空广告列表。
-# 本插件仅保留它的 MITM 域名，切勿在此重复添加同 URL 的复写，否则脚本会被复写抢先生效。
 # ========== 下一个 App 从这里开始追加（复制上面三行的格式即可）==========
+# 【维护备注】总机服务（zjfw.118114.cq.cn）已于 2026-12-27 放弃：
+# 其开屏为 App 内置启动页（重装后零网络请求也显示），reject/空响应/脚本均无法改变，
+# 相关复写、MITM、脚本已全部移除，不要重复添加。
 
 
 [MITM]
@@ -45,4 +41,4 @@
 # 注意：不要写 Surge 风格的 %APPEND% 前缀——Loon 会把它当成主机名的一部分，导致解密失效（2026-12-27 踩过的坑）。
 # 多个域名用英文逗号分隔；新增 App 时把它的接口域名追加到行尾即可。
 # 例：hostname = app-api.deepal.com.cn, api.example.com
-hostname = app-api.deepal.com.cn, zjfw.118114.cq.cn
+hostname = app-api.deepal.com.cn
